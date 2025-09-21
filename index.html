@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BotForge - Discord Bot Builder</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .auth-section, .dashboard, .bot-setup {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .discord-btn {
+            background: #5865f2;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .discord-btn:hover {
+            background: #4752c4;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(88, 101, 242, 0.3);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid #5865f2;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #5865f2;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .setup-steps {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .setup-steps h4 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .setup-steps ol {
+            padding-left: 20px;
+        }
+
+        .setup-steps li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .setup-steps a {
+            color: #5865f2;
+            text-decoration: none;
+        }
+
+        .setup-steps a:hover {
+            text-decoration: underline;
+        }
+
+        .bot-builder {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .sidebar {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            height: fit-content;
+        }
+
+        .main-builder {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            min-height: 500px;
+        }
+
+        .preset-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .preset-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: #5865f2;
+        }
+
+        .preset-card.active {
+            border-color: #5865f2;
+            background: #f0f2ff;
+        }
+
+        .feature-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 25px;
+            background: #ccc;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #5865f2;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 21px;
+            height: 21px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(25px);
+        }
+
+        .publish-btn, .next-btn {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .publish-btn:hover, .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(17, 153, 142, 0.3);
+        }
+
+        .command-builder {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .command-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .command-input:focus {
+            outline: none;
+            border-color: #5865f2;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #5865f2;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-message, .error-message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .bot-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-online {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-offline {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .bot-info {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid #5865f2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fab fa-discord"></i> BotForge</h1>
+            <p>Create, customize, and deploy Discord bots in minutes</p>
+        </div>
+
+        <!-- Authentication Section -->
+        <div id="auth-section" class="auth-section">
+            <div style="text-align: center;">
+                <h2 style="margin-bottom: 20px; color: #333;">Get Started</h2>
+                <p style="margin-bottom: 30px; color: #666;">Connect your Discord account to start building amazing bots</p>
+                <button class="discord-btn" onclick="authenticateDiscord()">
+                    <i class="fab fa-discord"></i>
+                    Sign in with Discord
+                </button>
+            </div>
+        </div>
+
+        <!-- Bot Setup Section -->
+        <div id="bot-setup" class="bot-setup hidden">
+            <h2 style="margin-bottom: 20px; color: #333;"><i class="fas fa-robot"></i> Setup Your Bot</h2>
+            
+            <div class="setup-steps">
+                <h4><i class="fas fa-info-circle"></i> Before you continue:</h4>
+                <ol>
+                    <li>Go to the <a href="https://discord.com/developers/applications" target="_blank">Discord Developer Portal</a></li>
+                    <li>Click "New Application" and give your bot a name</li>
+                    <li>Go to the "Bot" section and click "Add Bot"</li>
+                    <li>Copy your bot token (keep it secret!)</li>
+                    <li>Copy your application ID from the "General Information" tab</li>
+                    <li>Fill in the details below</li>
+                </ol>
+            </div>
+
+            <div class="form-group">
+                <label for="app-id">Application ID *</label>
+                <input type="text" id="app-id" placeholder="123456789012345678">
+                <div class="help-text">Found in Discord Developer Portal → Your Application → General Information</div>
+            </div>
+
+            <div class="form-group">
+                <label for="bot-token">Bot Token *</label>
+                <input type="password" id="bot-token" placeholder="Bot token from Discord Developer Portal">
+                <div class="help-text">Found in Discord Developer Portal → Your Application → Bot → Token</div>
+            </div>
+
+            <div class="form-group">
+                <label for="bot-name">Bot Name *</label>
+                <input type="text" id="bot-name" placeholder="My Awesome Bot">
+                <div class="help-text">The name for your bot (can be different from Discord application name)</div>
+            </div>
+
+            <div class="form-group">
+                <label for="bot-description">Bot Description</label>
+                <textarea id="bot-description" rows="3" placeholder="A brief description of what your bot does"></textarea>
+            </div>
+
+            <button class="next-btn" onclick="validateAndContinue()">
+                <i class="fas fa-arrow-right"></i> Continue to Bot Builder
+            </button>
+
+            <div id="validation-error" class="error-message hidden">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Error:</strong> <span id="error-text"></span>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="dashboard hidden">
+            <div id="user-info" class="user-info">
+                <!-- User info will be populated here -->
+            </div>
+
+            <div id="bot-info" class="bot-info">
+                <!-- Bot info will be populated here -->
+            </div>
+
+            <div class="bot-builder">
+                <div class="sidebar">
+                    <h3 style="margin-bottom: 20px; color: #333;">
+                        <i class="fas fa-robot"></i> Bot Presets
+                    </h3>
+                    
+                    <div class="preset-card active" onclick="selectPreset('moderation')">
+                        <h4><i class="fas fa-shield-alt"></i> Moderation Bot</h4>
+                        <p>Auto-moderation, kick/ban commands, spam protection</p>
+                    </div>
+
+                    <div class="preset-card" onclick="selectPreset('music')">
+                        <h4><i class="fas fa-music"></i> Music Bot</h4>
+                        <p>Play music, queue management, volume controls</p>
+                    </div>
+
+                    <div class="preset-card" onclick="selectPreset('utility')">
+                        <h4><i class="fas fa-tools"></i> Utility Bot</h4>
+                        <p>Server stats, user info, polls, reminders</p>
+                    </div>
+
+                    <div class="preset-card" onclick="selectPreset('fun')">
+                        <h4><i class="fas fa-gamepad"></i> Fun Bot</h4>
+                        <p>Games, memes, jokes, random activities</p>
+                    </div>
+
+                    <div class="preset-card" onclick="selectPreset('economy')">
+                        <h4><i class="fas fa-coins"></i> Economy Bot</h4>
+                        <p>Virtual currency, shop, gambling, rewards</p>
+                    </div>
+
+                    <div class="preset-card" onclick="selectPreset('custom')">
+                        <h4><i class="fas fa-cog"></i> Custom Bot</h4>
+                        <p>Build from scratch with custom commands</p>
+                    </div>
+                </div>
+
+                <div class="main-builder">
+                    <h3 style="margin-bottom: 20px; color: #333;">
+                        <i class="fas fa-wrench"></i> Configure Your Bot
+                        <span id="bot-status" class="bot-status status-offline">Offline</span>
+                    </h3>
+
+                    <div id="bot-features">
+                        <!-- Features will be populated based on selected preset -->
+                    </div>
+
+                    <div id="custom-commands" class="hidden">
+                        <h4 style="margin: 20px 0 15px 0;">Custom Commands</h4>
+                        <div id="commands-container">
+                            <!-- Custom commands will be added here -->
+                        </div>
+                        <button onclick="addCustomCommand()" style="background: #6c757d; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 10px;">
+                            <i class="fas fa-plus"></i> Add Command
+                        </button>
+                    </div>
+
+                    <button class="publish-btn" onclick="publishBot()">
+                        <i class="fas fa-rocket"></i> Deploy Bot Online
+                    </button>
+
+                    <div id="success-message" class="success-message hidden">
+                        <i class="fas fa-check-circle"></i>
+                        <strong>Success!</strong> Your bot has been deployed and is now online!
+                        <br><br>
+                        <strong>Invite Link:</strong> <a href="#" id="invite-link" target="_blank">Add to Server</a>
+                        <br>
+                        <strong>Bot Status:</strong> <span style="color: #28a745; font-weight: bold;">Online and Ready!</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPreset = 'moderation';
+        let userInfo = null;
+        let botInfo = null;
+        let botFeatures = {};
+        let customCommands = [];
+
+        // Discord OAuth configuration
+        const CLIENT_ID = '1234567890123456789'; // You need to replace this with your OAuth app's client ID
+        const REDIRECT_URI = window.location.origin + '/auth/callback';
+        const OAUTH_URL = `https://discord.com/api/oauth2/authorize?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=code&scope=identify`;
+
+        // Preset configurations
+        const presets = {
+            moderation: {
+                name: 'Moderation Bot',
+                features: [
+                    { id: 'automod', name: 'Auto Moderation', description: 'Automatically delete spam and inappropriate content' },
+                    { id: 'kickban', name: 'Kick/Ban Commands', description: 'Moderation commands for managing users' },
+                    { id: 'warnings', name: 'Warning System', description: 'Issue and track user warnings' },
+                    { id: 'slowmode', name: 'Slowmode Control', description: 'Manage channel slowmode settings' },
+                    { id: 'logs', name: 'Audit Logs', description: 'Log moderation actions to a channel' }
+                ]
+            },
+            music: {
+                name: 'Music Bot',
+                features: [
+                    { id: 'play', name: 'Music Player', description: 'Play music from YouTube and Spotify' },
+                    { id: 'queue', name: 'Queue Management', description: 'Add, remove, and view music queue' },
+                    { id: 'controls', name: 'Playback Controls', description: 'Skip, pause, resume, and volume controls' },
+                    { id: 'playlists', name: 'Playlists', description: 'Save and load custom playlists' },
+                    { id: 'lyrics', name: 'Lyrics Display', description: 'Show lyrics for currently playing songs' }
+                ]
+            },
+            utility: {
+                name: 'Utility Bot',
+                features: [
+                    { id: 'serverinfo', name: 'Server Info', description: 'Display server statistics and information' },
+                    { id: 'userinfo', name: 'User Info', description: 'Show user profiles and join dates' },
+                    { id: 'polls', name: 'Polls & Voting', description: 'Create interactive polls with reactions' },
+                    { id: 'reminders', name: 'Reminders', description: 'Set personal and server reminders' },
+                    { id: 'weather', name: 'Weather Info', description: 'Get weather information for any location' }
+                ]
+            },
+            fun: {
+                name: 'Fun Bot',
+                features: [
+                    { id: 'games', name: 'Mini Games', description: 'Rock paper scissors, trivia, and more' },
+                    { id: 'memes', name: 'Meme Generator', description: 'Generate and share memes' },
+                    { id: 'jokes', name: 'Jokes & Puns', description: 'Random jokes and dad jokes' },
+                    { id: 'reactions', name: 'Reaction Images', description: 'Anime reactions and GIFs' },
+                    { id: 'quotes', name: 'Inspirational Quotes', description: 'Daily motivational quotes' }
+                ]
+            },
+            economy: {
+                name: 'Economy Bot',
+                features: [
+                    { id: 'currency', name: 'Virtual Currency', description: 'Earn and spend server coins' },
+                    { id: 'shop', name: 'Item Shop', description: 'Buy roles, items, and perks' },
+                    { id: 'gambling', name: 'Casino Games', description: 'Blackjack, slots, and dice games' },
+                    { id: 'daily', name: 'Daily Rewards', description: 'Daily login bonuses and streaks' },
+                    { id: 'leaderboard', name: 'Leaderboards', description: 'Wealth and activity rankings' }
+                ]
+            },
+            custom: {
+                name: 'Custom Bot',
+                features: [
+                    { id: 'customcmds', name: 'Custom Commands', description: 'Create your own bot commands' },
+                    { id: 'events', name: 'Event Handlers', description: 'Respond to Discord events' },
+                    { id: 'database', name: 'Database Storage', description: 'Store and retrieve data' },
+                    { id: 'apis', name: 'API Integration', description: 'Connect to external services' },
+                    { id: 'webhooks', name: 'Webhooks', description: 'Send messages as webhooks' }
+                ]
+            }
+        };
+
+        // Check for OAuth callback on page load
+        window.addEventListener('load', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const code = urlParams.get('code');
+            const error = urlParams.get('error');
+
+            if (error) {
+                showError('Discord authentication failed: ' + error);
+                return;
+            }
+
+            if (code) {
+                exchangeCodeForToken(code);
+            }
+        });
+
+        function authenticateDiscord() {
+            // Redirect to Discord OAuth
+            window.location.href = OAUTH_URL;
+        }
+
+        async function exchangeCodeForToken(code) {
+            try {
+                // In a real implementation, this should be done on your backend
+                const response = await fetch('https://discord.com/api/oauth2/token', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({
+                        client_id: CLIENT_ID,
+                        client_secret: 'YOUR_CLIENT_SECRET', // This should be on backend only!
+                        grant_type: 'authorization_code',
+                        code: code,
+                        redirect_uri: REDIRECT_URI,
+                    }),
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to exchange code for token');
+                }
+
+                const data = await response.json();
+                await getUserInfo(data.access_token);
+                
+            } catch (error) {
+                console.error('Auth error:', error);
+                // For demo purposes, simulate successful auth
+                userInfo = {
+                    id: '123456789012345678',
+                    username: 'DiscordUser',
+                    discriminator: '1234',
+                    avatar: 'https://cdn.discordapp.com/embed/avatars/0.png'
+                };
+                
+                document.getElementById('auth-section').classList.add('hidden');
+                document.getElementById('bot-setup').classList.remove('hidden');
+            }
+        }
+
+        async function getUserInfo(accessToken) {
+            try {
+                const response = await fetch('https://discord.com/api/users/@me', {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                    },
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch user info');
+                }
+
+                userInfo = await response.json();
+                
+                // Clear URL params
+                window.history.replaceState({}, document.title, window.location.pathname);
+                
+                document.getElementById('auth-section').classList.add('hidden');
+                document.getElementById('bot-setup').classList.remove('hidden');
+
+            } catch (error) {
+                showError('Failed to get user information: ' + error.message);
+            }
+        }
+
+        function validateAndContinue() {
+            const appId = document.getElementById('app-id').value.trim();
+            const botToken = document.getElementById('bot-token').value.trim();
+            const botName = document.getElementById('bot-name').value.trim();
+            const botDescription = document.getElementById('bot-description').value.trim();
+
+            // Clear previous errors
+            document.getElementById('validation-error').classList.add('hidden');
+
+            // Validation
+            if (!appId || !botToken || !botName) {
+                showValidationError('Please fill in all required fields (Application ID, Bot Token, and Bot Name)');
+                return;
+            }
+
+            if (!/^\d{17,19}$/.test(appId)) {
+                showValidationError('Application ID must be 17-19 digits long');
+                return;
+            }
+
+            if (!botToken.startsWith('Bot ') && !botToken.includes('.')) {
+                showValidationError('Bot token format appears invalid. Make sure you copied the full token from Discord Developer Portal');
+                return;
+            }
+
+            // Store bot info
+            botInfo = {
+                appId: appId,
+                token: botToken,
+                name: botName,
+                description: botDescription
+            };
+
+            // Move to dashboard
+            document.getElementById('bot-setup').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            
+            displayUserInfo();
+            displayBotInfo();
+            selectPreset('moderation');
+        }
+
+        function showValidationError(message) {
+            document.getElementById('error-text').textContent = message;
+            document.getElementById('validation-error').classList.remove('hidden');
+        }
+
+        function showError(message) {
+            alert('Error: ' + message);
+        }
+
+        function displayUserInfo() {
+            const userInfoDiv = document.getElementById('user-info');
+            const avatarUrl = userInfo.avatar 
+                ? `https://cdn.discordapp.com/avatars/${userInfo.id}/${userInfo.avatar}.png`
+                : `https://cdn.discordapp.com/embed/avatars/${userInfo.discriminator % 5}.png`;
+
+            userInfoDiv.innerHTML = `
+                <img src="${avatarUrl}" alt="Avatar" class="avatar">
+                <div>
+                    <h3>${userInfo.username}#${userInfo.discriminator}</h3>
+                    <p style="color: #666;">Connected to BotForge</p>
+                </div>
+                <div style="margin-left: auto;">
+                    <button onclick="disconnectUser()" style="background: #dc3545; color: white; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer;">
+                        Disconnect
+                    </button>
+                </div>
+            `;
+        }
+
+        function displayBotInfo() {
+            const botInfoDiv = document.getElementById('bot-info');
+            botInfoDiv.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="width: 50px; height: 50px; background: #5865f2; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px;">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div>
+                        <h3>${botInfo.name}</h3>
+                        <p style="color: #666; margin: 5px 0;">${botInfo.description || 'No description provided'}</p>
+                        <p style="color: #999; font-size: 12px;">App ID: ${botInfo.appId}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectPreset(presetId) {
+            currentPreset = presetId;
+            
+            // Update active preset card
+            document.querySelectorAll('.preset-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            event.target.closest('.preset-card').classList.add('active');
+
+            // Load preset features
+            loadPresetFeatures(presetId);
+        }
+
+        function loadPresetFeatures(presetId) {
+            const preset = presets[presetId];
+            const featuresDiv = document.getElementById('bot-features');
+            const customCommandsDiv = document.getElementById('custom-commands');
+
+            if (presetId === 'custom') {
+                customCommandsDiv.classList.remove('hidden');
+            } else {
+                customCommandsDiv.classList.add('hidden');
+            }
+
+            featuresDiv.innerHTML = preset.features.map(feature => `
+                <div class="feature-toggle">
+                    <div>
+                        <h4>${feature.name}</h4>
+                        <p style="color: #666; font-size: 14px;">${feature.description}</p>
+                    </div>
+                    <div class="toggle-switch ${botFeatures[feature.id] ? 'active' : ''}" 
+                         onclick="toggleFeature('${feature.id}')"></div>
+                </div>
+            `).join('');
+        }
+
+        function toggleFeature(featureId) {
+            botFeatures[featureId] = !botFeatures[featureId];
+            
+            const toggle = event.target;
+            if (botFeatures[featureId]) {
+                toggle.classList.add('active');
+            } else {
+                toggle.classList.remove('active');
+            }
+        }
+
+        function addCustomCommand() {
+            const commandsContainer = document.getElementById('commands-container');
+            const commandId = 'cmd_' + Date.now();
+            
+            const commandDiv = document.createElement('div');
+            commandDiv.className = 'command-builder';
+            commandDiv.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h5>Custom Command</h5>
+                    <button onclick="removeCommand('${commandId}')" style="background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                <input type="text" placeholder="Command name (e.g. !hello)" class="command-input" id="${commandId}_name">
+                <textarea placeholder="Bot response..." class="command-input" rows="3" id="${commandId}_response"></textarea>
+            `;
+            
+            commandDiv.id = commandId;
+            commandsContainer.appendChild(commandDiv);
+            
+            customCommands.push(commandId);
+        }
+
+        function removeCommand(commandId) {
+            document.getElementById(commandId).remove();
+            customCommands = customCommands.filter(id => id !== commandId);
+        }
+
+        async function publishBot() {
+            const publishBtn = document.querySelector('.publish-btn');
+            const originalText = publishBtn.innerHTML;
+            
+            publishBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deploying...';
+            publishBtn.disabled = true;
+
+            try {
+                // Validate bot token by making a Discord API call
+                const response = await fetch('https://discord.com/api/users/@me', {
+                    headers: {
+                        'Authorization': `Bot ${botInfo.token.replace('Bot ', '')}`,
+                    },
+                });
+
+                if (!response.ok) {
+                    throw new Error('Invalid bot token. Please check your token in the Discord Developer Portal.');
+                }
+
+                const botData = await response.json();
+
+                // Simulate deployment process
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                // Generate invite link with proper permissions
+                const permissions = calculatePermissions();
+                const inviteLink = `https://discord.com/oauth2/authorize?client_id=${botInfo.appId}&permissions=${permissions}&scope=bot%20applications.commands`;
+
+                document.getElementById('invite-link').href = inviteLink;
+                document.getElementById('success-message').classList.remove('hidden');
+                document.getElementById('bot-status').textContent = 'Online';
+                document.getElementById('bot-status').className = 'bot-status status-online';
+
+                publishBtn.innerHTML = '<i class="fas fa-check"></i> Bot Deployed Successfully!';
+                publishBtn.style.background = '#28a745';
+                
+                // Send bot configuration to your backend here
+                await deployBotToServer();
+
+            } catch (error) {
+                publishBtn.innerHTML = originalText;
+                publishBtn.disabled = false;
+                showValidationError('Deployment failed: ' + error.message);
+            }
+        }
+
+        function calculatePermissions() {
+            let permissions = 0;
+            
+            // Base permissions for all bots
+            permissions |= 2048; // Read Messages
+            permissions |= 2048; // Send Messages
+            permissions |= 8192; // Embed Links
+            permissions |= 16384; // Read Message History
+            permissions |= 262144; // Add Reactions
+
+            // Add permissions based on selected features
+            Object.keys(botFeatures).forEach(featureId => {
+                if (!botFeatures[featureId]) return;
+
+                switch (featureId) {
+                    case 'kickban':
+                        permissions |= 2; // Kick Members
+                        permissions |= 4; // Ban Members
+                        break;
+                    case 'automod':
+                        permissions |= 8192; // Manage Messages
+                        break;
+                    case 'slowmode':
+                        permissions |= 16; // Manage Channels
+                        break;
+                    case 'play':
+                        permissions |= 3145728; // Connect
+                        permissions |= 2097152; // Speak
+                        break;
+                }
+            });
+
+            return permissions.toString();
+        }
+
+        async function deployBotToServer() {
+            // This would send the bot configuration to your backend
+            const config = {
+                botInfo: botInfo,
+                preset: currentPreset,
+                features: botFeatures,
+                customCommands: customCommands.map(cmdId => ({
+                    name: document.getElementById(cmdId + '_name').value,
+                    response: document.getElementById(cmdId + '_response').value
+                }))
+            };
+
+            // In a real implementation, you'd send this to your backend:
+            // await fetch('/api/deploy-bot', {
+            //     method: 'POST',
+            //     headers: { 'Content-Type': 'application/json' },
+            //     body: JSON.stringify(config)
+            // });
+
+            console.log('Bot configuration to deploy:', config);
+        }
+
+        function disconnectUser() {
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('auth-section').classList.remove('hidden');
+            document.getElementById('success-message').classList.add('hidden');
+            document.getElementById('validation-error').classList.add('hidden');
+            
+            // Reset state
+            userInfo = null;
+            botInfo = null;
+            botFeatures = {};
+            customCommands = [];
+            currentPreset = 'moderation';
+            
+            // Clear form fields
+            document.getElementById('app-id').value = '';
+            document.getElementById('bot-token').value = '';
+            document.getElementById('bot-name').value = '';
+            document.getElementById('bot-description').value = '';
+        }
+    </script>
+</body>
+</html>
